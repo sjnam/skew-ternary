@@ -1,127 +1,43 @@
-# 비스듬한 삼진 나무
+# Skew Ternary Trees
 
-커누스의 [skew-ternary-calc](https://www-cs-faculty.stanford.edu/~knuth/programs/skew-ternary-calc.w)를
-한글 GWEB으로 옮긴 것이다. *비스듬한 삼진 나무*로 셈을 하고, 그것에 대응하는
-*나눌 수 없는 평면 지도*를 내놓는다.
+A Go port, written in Korean with [GWEB](https://github.com/sjnam/gweb), of Don Knuth's
+[skew-ternary-calc](https://www-cs-faculty.stanford.edu/~knuth/programs/skew-ternary-calc.w).
+Given a skew ternary tree, it computes the tree's three conjugates and the
+nonseparable planar maps that correspond to all four.
 
-삼진 나무의 빈자리마다 *싹*을 놓는다. 뿌리 마디와 뿌리 싹의 계급은 0이고,
-계급이 *r*인 마디의 왼쪽·가운데·오른쪽 자식은 각각 *r*−1, *r*, *r*+1이다.
-모든 마디의 계급이 음이 아니면 그 나무가 *비스듬하다*. 예쁜 정리 하나가
-바탕인데 — 고리처럼 같은 나무 2*n*+2개의 무리마다 비스듬한 것이 꼭 넷 들어
-있다 — 증명이 놀랍도록 간단하다. 개미가 나무의 둘레를 기며 싹을 지날 때
-상태를 올리고 호를 지날 때 내리면, 계급이 *k*인 싹에 이를 때 상태가 언제나
-*k*다.
+**[Try the interactive version](https://sjnam.github.io/skew-ternary/)** (in English), or
+[read the typeset program](skew-ternary-calc.pdf) (in Korean).
 
-켤레 셋을 셈한 뒤 평면 지도를 두 길로 짓는다. Jacquard–Schaeffer 대응과
-Del Lungo 들의 대응이고, 둘 다 Guibas–Stolfi의 quad-edge 구조 위에서 돈다.
-커누스가 이 프로그램으로 얻은 놀라움 — 켤레 넷이 서로 *쌍대 지도*가 된다는
-것, 그리고 Schaeffer에게 물었더니 제 1998년 학위논문에 답이 있더라는 이야기 —
-도 그대로 옮겼다.
+## What is a skew ternary tree?
 
-대화식 페이지는 <https://sjnam.github.io/skew-ternary/>에 올려 두었다(아래
-「손으로 만지작거리기」). 처음에는 [gweb-examples](https://github.com/sjnam/gweb-examples)의
-한 디렉터리였는데, 페이지와 검사 스크립트가 붙으며 규모가 커져 2026년 11월에 따로
-떼어 냈다. 그 디렉터리를 건드린 커밋들은 그대로 옮겨 왔다.
+Give the root of a ternary tree rank 0, and give the left, middle, and right children of
+a node of rank *r* the ranks *r*−1, *r*, and *r*+1. The tree is *skew* if no node has
+negative rank.
 
-## 돌려 보기
+## Usage
+
+Building requires Go and GWEB; typesetting the document also requires LuaTeX.
 
 ```sh
-make                              # tangle + 실행 파일 + 문서 조판
-make run                          # 커누스의 보기 나무로 한 번
+make        # build the program and the PDF
+make run    # run Knuth's example
 ./skew-ternary-calc A-BD B--C C--- DE-F E--- F---
 ```
 
-나무는 명령줄로 준다. 네 글자짜리 인자 `abcd`를 늘어놓는데, 첫 글자가 마디의
-이름이고 이어지는 세 글자가 그 마디의 왼쪽·가운데·오른쪽 자식이다. 빈 자식은
-`-`로 적는다. 마디마다 인자가 하나씩 있어야 하고, 차례는 아무래도 좋다.
+Each argument describes one node: its name, followed by its left, middle, and right
+children, with `-` for an empty child.
 
-## 손으로 만지작거리기
+## Interactive page
 
-커누스는 더 나은 사용자 인터페이스를 만들 틈이 없었다고 사과해 두었다. 나무와
-그래프를 손으로 만지작거릴 수 있는 대화식 프로그램이 있으면 좋겠고, 거기에 숨은
-매혹적인 무늬들을 색으로 드러내면 더 좋겠다고. 그 바람의 첫 조각이
-[app/index.html](app/index.html)이다. 한국어를 읽지 못하는 사람도 볼 수 있도록 화면의
-글은 영어로 썼고, 용어는 커누스의 원문(bud, rank, conjugate, state chart)을 따랐다.
-코드의 주석은 이 저장소의 다른 파일처럼 한국어다.
+[app/index.html](app/index.html) draws the tree, its conjugates, and their planar maps,
+and steps through the proof that skew ternary trees come in families of four conjugates.
 
 ```sh
-make app                          # 기본 브라우저로 연다
-make check                        # 앱의 셈을 Go와 견주고 지도 좌표를 검사한다 (node)
-make publish                      # sjnam.github.io/skew-ternary/에 올린다
+make app    # open the page in a browser
+make check  # compare it with the Go program and check the map drawings (needs Node.js)
 ```
 
-`make publish`는 커밋된 `app/index.html`을 `~/workspace/sjnam.github.io`(다른 곳이면
-`SITE=…`)의 `skew-ternary/`에 복사하고, 그 저장소의 `deploy.sh`로 배포한 다음,
-공개된 페이지가 이 파일과 바이트까지 같은지 확인한다. 커밋하지 않은 고침이 있거나
-사이트 저장소가 깨끗하지 않으면 아무것도 올리지 않고 멈춘다.
+## Source
 
-판이 넷이다. **싹까지 드러낸 나무**(The tree with its buds)는 커누스의 그림 1 그대로인데, 세로축을
-깊이에서 계급으로 바꿔 볼 수 있다. 그러면 빨간 0선 아래로 마디가 하나도
-내려가지 않는 것 — 곧 비스듬함 — 이 지형처럼 드러난다. **앨리스의 산책**(Alice’s walk)은
-개미를 한 걸음씩 걸리면서 상태표를 따라간다. 싹을 지나면 하나 쌓이고 호를
-지나면 하나 빠지면서 초록 실로 맞붙는데, 한 바퀴를 다 돌고 나면 끝내 빠지지
-않은 넷이 파랗게 남는다. 정리의 증명이 그대로 눈앞에서 돌아간다. **켤레 넷**(The four conjugates)
-가운데 하나를 누르면 그 나무로 옮겨 간다 — 모양은 그대로이고 매다는 싹만
-바뀌므로, 싹 번호는 새 뿌리에서 다시 매겨진다. **평면 지도**(Planar maps)는 켤레 넷 각각에
-Del Lungo 들의 대응이나 Jacquard–Schaeffer 대응을 매긴 지도를 그림과 함께
-꼭짓점 고리와 면 고리로 보인다. 목록의 줄이나 그림의 꼭짓점·면을 가리키면 짝이
-되는 것이 함께 밝아진다. 그 자리에서 커누스의 등식 α<sub>k</sub> = ρ̂<sup>k</sup>α<sub>0</sub>ρ̂<sup>−k</sup>도
-셈해 보는데(원본은 α<sub>0</sub>ρ̂<sup>k</sup>라고 적었지만 그 곱은 꼭짓점 꼭지를 면 꼭지로
-보내므로 지도가 될 수 없다 — `.gw`의 「돌려 보기」장), Del Lungo 들 쪽에서는 *T*의 지도의 꼭지 이름을 돌리기만 하면 켤레의
-지도가 나와 넷이 번갈아 서로 쌍대임이 드러난다. **쌍대 겹치기**(Overlay dual)를 켜면 카드마다 면
-마디를 꼭짓점 삼은 쌍대가 초록 점선으로 겹쳐지고, 그것이 바로 다음 켤레의 지도다.
-바깥 면의 쌍대 꼭짓점은 무한히 먼 곳에 있다고 보아, 거기로 가는 변은 둘레 밖으로
-짧게 뻗은 점선으로 그렸다.
-
-셈하는 부분은 `.gw`의 「새기기」와 「상태표」 두 장을 자바스크립트로 옮긴 것이라
-`setmate`의 goto까지 그대로 살아 있다. 평면 지도를 짓는 네 장(quad-edge 자료
-구조부터 Del Lungo 들의 평면 지도까지)도 같은 식으로 옮겼다. 딸린 파일이 없는 한
-장짜리 문서다 — 글꼴만 Google Fonts에서 가져온다.
-
-[app/test/go-compare.js](app/test/go-compare.js)가 무작위 나무마다 Go가 찍는 출력
-전체 — 싹까지 드러낸 나무(계급과 싹 번호), 켤레 셋, JS 지도 넷, DDP 지도 넷 — 를
-앱의 셈으로 다시 만들어 글자 하나까지 견준다. 마디 1\~63개의 무작위 비스듬한 나무와
-그 켤레로 9000번(서로 다른 나무로는 8900여 그루) 돌려 한 글자도 다르지 않았다.
-앞서 적었던 「새기기」·「상태표」 두 장의 3510그루는 그때 쓴 스크립트가 남지 않아
-이것으로 갈음한다.
-
-지도의 그림은 원본에 없다. 프로그램이 내놓는 것은 꼭짓점과 변과 면의 목록뿐이라,
-그것은 옮기기가 아니라 짓기다(커누스도 문서에 실은 그림 예순여덟 장의 좌표를 손으로
-놓았다). 지도의 무게중심 세분 — 꼭짓점·변·면마다 마디 하나, 깃발마다 삼각형 하나 —
-을 짓고, 바깥 면의 둘레를 원 위에 고정한 뒤, 안쪽 마디마다 이웃의 평균 자리에
-놓는다(Tutte). 현이 없는 삼각분할 원판이라 Floater 정리가 교차 없는 그림을
-보장한다. 바깥 면은 뿌리 변 양쪽의 두 면 가운데 변이 많은 쪽이다. 커누스처럼 늘
-`*3` 쪽을 바깥에 두면, 그 면이 변 둘뿐일 때 둘레가 마름모가 되어 안쪽이 납작하게
-눌린다.
-
-Tutte 그림은 안쪽이 몰린다. 그래서 거기서 출발해, 마디끼리 밀어내고 이웃끼리
-당기는 힘으로 편 다음(Fruchterman–Reingold), 꼭짓점은 두고 변 마디를 두 끝점의
-한가운데로 끌어 변을 곧게 편다. 걸음마다 그 마디에 닿은 삼각형이 반시계로
-남는지 보고 뒤집히면 물리므로 교차 없음은 그대로 지켜진다. 곧게 펼 때는 삼각형
-넓이에 바닥을 두어 겹변이 포개지지 않고 렌즈로 갈라져 보이게 했다. 가장 가까운
-두 꼭짓점의 거리(둘레 원의 반지름이 1)의 중앙값이 마디 10개에서 0.20 → 0.52,
-20개에서 0.045 → 0.19로 늘었다. 마흔 마디쯤부터는 여전히 몰린다. 원 채우기도
-해 보았지만 겹변이 겹겹이 든 자리에서 원이 기하급수로 작아져 Tutte보다 나빴다.
-
-[app/test/layout-check.js](app/test/layout-check.js)가 지도마다 삼각형이 하나도
-뒤집히지 않는지, 꼭짓점 둘레의 차례가 α와 같은지, 선분이 엇갈리지 않는지 본다.
-무작위 나무 3000그루의 지도 24000장이 모두 통과했다.
-
-## 문학적 프로그래밍
-
-원본은 [skew-ternary-calc.gw](skew-ternary-calc.gw) 하나다. 그림 예순여덟 장은
-[skew-ternary-calc.mp](skew-ternary-calc.mp)에 `fig_...`라는 이름으로 들어
-있고, 조판하는 동안 luamplib이 직접 그린다. 나머지는 전부 `make`가 만든다.
-조판한 문서 [skew-ternary-calc.pdf](skew-ternary-calc.pdf)만은 바로 읽을 수
-있도록 저장소에 함께 둔다.
-
-옮기며 손댄 곳은 다섯이고 모두 언어에서 왔다 — 매크로가 함수로, `root` 별명이
-없어 `inputbud[1].parent`를 직접, 돌리기 ρ의 비트 재주를 뜻이 드러나는 꼴로,
-쓰이지 않는 변수 셋을 제거, 종료 부호를 양수로. 「돌려 보기」장에 적어 두었다.
-원본과는 씨앗마다 6333가지씩 맞춰 보았다 — 마디 62개까지의 무작위 비스듬한
-나무, 나무가 아닐 수도 있는 무작위 인자 꾸러미, 잘못된 인자로 부르는 모든 길.
-
-```sh
-make doc                          # skew-ternary-calc.pdf — 48쪽, 그림 68장
-make clean
-```
+Edit [skew-ternary-calc.gw](skew-ternary-calc.gw) for the program and text, and
+[skew-ternary-calc.mp](skew-ternary-calc.mp) for the figures. The Go code is generated.
