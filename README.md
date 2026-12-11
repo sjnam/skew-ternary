@@ -1,12 +1,12 @@
 # Skew Ternary Trees
 
-A Go port, written in Korean with [GWEB](https://github.com/sjnam/gweb), of Don Knuth's
+A Go port, written with [GWEB](https://github.com/sjnam/gweb), of Don Knuth's
 [skew-ternary-calc](https://www-cs-faculty.stanford.edu/~knuth/programs/skew-ternary-calc.w).
 Given a skew ternary tree, it computes the tree's three conjugates and the
 nonseparable planar maps that correspond to all four.
 
-**[Try the interactive version](https://sjnam.github.io/skew-ternary/)** (in English), or
-[read the typeset program](skew-ternary-calc.pdf) (in Korean).
+**[Try the interactive version](https://sjnam.github.io/skew-ternary/)**, or
+[read the typeset program](skew-ternary-calc.pdf).
 
 ## What is a skew ternary tree?
 

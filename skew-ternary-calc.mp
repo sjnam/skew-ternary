@@ -1,15 +1,17 @@
-% skew-ternary-calc.gw에 딸린 그림들.
+% The figures for skew-ternary-calc.gw.
 %
-% 커누스가 내놓은 skew-ternary-calc.mp를 luamplib에 맞게 고친 것이다. 원본은
+% This is Knuth's skew-ternary-calc.mp, adapted to luamplib. The original is at
 % https://www-cs-faculty.stanford.edu/~knuth/programs/skew-ternary-calc.mp
 %
-% 원본은 mpost가 파일을 처음부터 끝까지 한 번에 훑는 것을 전제로 해서, 그림들이
-% 앞 그림이 남긴 상태를 물려받는다. luamplib은 그림마다 이 파일을 다시 읽되 부른
-% def 하나만 실행하므로 그 물림이 끊긴다. 그래서 물려받던 것을 모두 드러내어
-% 그림마다 홀로 서게 했다. 자세한 이야기는 .gw 문서의 마지막 장에 있다.
+% The original assumes that mpost reads the file once from beginning to end, so
+% each figure inherits the state left behind by the figures before it. luamplib
+% rereads this file for every figure but executes only the one def that was
+% called, which breaks the inheritance. So everything that was inherited has been
+% made explicit, letting each figure stand on its own. The full story is in the
+% last chapter of the .gw document.
 %
-% 그림 번호는 커누스의 것을 그대로 두고 이름만 붙였다. 문서에서는
-% $$\mplibcode fig_이름; \endmplibcode$$ 로 부른다.
+% Knuth's figure numbers are kept; each figure has merely been given a name. The
+% document calls them as $$\mplibcode fig_name; \endmplibcode$$.
 
 let drawdot = draw;
 def .... = .. tension 1.5 .. enddef;
@@ -118,12 +120,12 @@ numeric h,v; h:=30pt; v:=30pt;
 numeric budht,budwd,brangle;
 budht:=10pt; budwd:=6.18pt; brangle:=30;
 
-% \matname과 \budname은 문서 림보에 있다. luamplib은 btex 라벨을
-% 문서 자신의 TeX으로 조판하므로 verbatimtex를 거치지 않는다.
+% \matname and \budname are in the limbo of the document. luamplib typesets
+% btex labels with the document's own TeX, so verbatimtex isn't involved.
 
 
-% 여기서부터는 원본에서 그림 사이에 흩어져 있던 매크로들이다. 차례를 타지
-% 않으므로 모두 앞으로 끌어올렸다.
+% From here on are macros that were scattered between the figures of the
+% original. They don't depend on the order, so they've all been moved up front.
 
 newinternal m,n;
 def setup(expr fourn) =
@@ -186,7 +188,7 @@ vardef gvert@# =
   draw  (fullcircle scaled ds) shifted z@#;
 enddef;
 
-% 그림 1과 그림 41이 만들던 이름표. 원본에서는 이것이 뒤의 그림들로 흘러 들어갔다.
+% The labels made by figures 1 and 41. In the original they leaked into later figures.
 
 pic100:=btex \tt A etex;
 pic101:=btex \tt B etex;
@@ -213,8 +215,8 @@ pic201:=btex \vrule height 10pt depth 3pt width 0pt $\,b^1$ etex;
 pic202:=btex \vrule height 10pt depth 3pt width 0pt $\,c^1$ etex;
 pic203:=btex \vrule height 10pt depth 3pt width 0pt $\,d^1$ etex;
 
-% 그림 20이 만드는 이름표는 pic1..pic6을 글자로 덮어쓰므로 따로 둔다.
-% 이것이 필요한 그림만 quadlabels를 부른다.
+% The labels made by figure 20 overwrite pic1..pic6 with letters, so they're kept
+% apart. Only the figures that need them call quadlabels.
 
 def quadlabels =
 pic1:=btex $a$ etex;
@@ -233,7 +235,7 @@ pic23:=btex \\{III} etex;
 pic24:=btex \\{IV} etex;
 enddef;
 
-% 그림 50이 제 안에 두던 setup. 그림 51과 52도 이것을 쓴다.
+% The setup that figure 50 kept inside itself. Figures 51 and 52 use it too.
 def joinsetup =
 numeric u; u:=25pt;
   z0=origin; 

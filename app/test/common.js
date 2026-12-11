@@ -1,25 +1,25 @@
-// 두 검사가 함께 쓰는 것들: index.html에서 셈하는 부분을 떼어 오기, 난수,
-// 무작위 비스듬한 삼진 나무.
+// Things both checks share: extracting the calculations from index.html, random
+// numbers, and random skew ternary trees.
 "use strict";
 const fs = require("fs");
 const path = require("path");
 
 const HTML = path.join(__dirname, "..", "index.html");
 
-// <script>의 첫머리부터 「자리잡기」(나무 그림) 앞까지가 셈하는 부분이다.
-// 거기에는 DOM을 건드리는 코드가 없으므로 node에서 그대로 돌릴 수 있다.
+// The calculations run from the top of <script> up to "Layout" (the tree drawing).
+// Nothing there touches the DOM, so it runs unchanged under node.
 function load(html = HTML) {
   const src = fs.readFileSync(html, "utf8");
   const a = src.indexOf('"use strict";', src.indexOf("<script>"));
-  const b = src.indexOf("/* ══════════ 자리잡기");
-  if (a < 0 || b < 0) throw new Error(html + "에서 셈하는 부분을 찾지 못했다");
+  const b = src.indexOf("/* ══════════ Layout");
+  if (a < 0 || b < 0) throw new Error("could not find the calculations in " + html);
   return new Function(src.slice(a, b) +
     "; return {skew, planarMaps, mapLayout, pip, pipEdge, pipName, ROOT};")();
 }
 
-// mulberry32. 처음에는 seed*1103515245로 된 선형 합동 생성기를 썼는데, 곱이
-// 2⁵³을 넘어 아래 비트가 뭉개지는 바람에 9000번 돌려도 서로 다른 나무가
-// 391가지뿐이었다.
+// mulberry32. At first this was a linear congruential generator using
+// seed*1103515245, but the product exceeded 2⁵³ and mangled the low bits, so 9000
+// runs produced only 391 distinct trees.
 function rng(seed) {
   return k => {
     seed = (seed + 0x6D2B79F5) | 0;
@@ -29,9 +29,9 @@ function rng(seed) {
   };
 }
 
-// 마디 n개짜리 비스듬한 삼진 나무. 계급이 음이 아닌 빈자리에만 마디를 붙이면
-// 언제나 비스듬하다. 마디 이름은 ‘@’부터 ‘~’까지에서 무작위로 고르고, 인자의
-// 차례도 섞는다.
+// A skew ternary tree with n nodes. Attaching nodes only to empty slots of
+// nonnegative rank always gives a skew tree. Node names are chosen at random
+// from ‘@’ through ‘~’, and the order of the arguments is shuffled too.
 function randomTree(rnd, n) {
   const codes = [];
   for (let c = 64; c <= 126; c++) codes.push(c);
@@ -56,8 +56,9 @@ function randomTree(rnd, n) {
   return args;
 }
 
-// 마디 1~63개짜리 나무를 하나 고르되, 홀수 번째에는 그 켤레 가운데 하나로 바꾼다.
-// 켤레는 위의 생성기가 잘 만들지 않는 꼴(뿌리 가까이 계급이 낮은 나무)이다.
+// Pick a tree with 1 to 63 nodes, replacing it on odd trials by one of its
+// conjugates. Conjugates have shapes the generator above seldom makes (trees with
+// low ranks near the root).
 function pick(lib, rnd, t) {
   let args = randomTree(rnd, 1 + rnd(63));
   if (t % 2) args = lib.skew(args).conj[1 + rnd(3)];

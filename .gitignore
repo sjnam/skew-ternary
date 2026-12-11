@@ -1,4 +1,4 @@
-# make가 만드는 것들
+# things that make generates
 skew-ternary-calc
 *.go
 *.tex

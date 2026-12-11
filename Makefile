@@ -1,17 +1,18 @@
-# 비스듬한 삼진 나무 빌드용 Makefile.
+# Makefile for skew ternary trees.
 #
-#   make            # tangle + 실행 파일 + 문서 조판
+#   make            # tangle + executable + typeset document
 #   make tangle     # skew-ternary-calc.gw -> skew-ternary-calc.go
-#   make doc        # skew-ternary-calc.pdf 조판 (한글이라 luatex)
-#   make run        # 커누스의 보기 나무로 한 번 돌려 본다
-#   make app        # app/index.html 을 기본 브라우저로 연다
-#   make check      # 앱의 셈을 Go 프로그램과 견주고 지도 좌표를 검사한다 (node)
-#   make publish    # app/index.html을 sjnam.github.io/skew-ternary/에 올린다
-#   make clean      # 생성물 삭제 (.gw/.mp 원본과 app/ 은 남긴다)
+#   make doc        # typeset skew-ternary-calc.pdf (luatex, for luamplib)
+#   make run        # run once on Knuth's example tree
+#   make app        # open app/index.html in the default browser
+#   make check      # compare the app's calculations with the Go program and
+#                   # check the map coordinates (node)
+#   make publish    # put app/index.html on sjnam.github.io/skew-ternary/
+#   make clean      # delete generated files (keeps the .gw/.mp sources and app/)
 #
-# 그림 예순여덟 장은 skew-ternary-calc.mp 에 fig_... 라는 이름으로 들어 있고,
-# 조판하는 동안 luamplib 이 직접 그린다. mpost 를 따로 부를 일이 없다.
-# 매크로(gwebmac.tex, kotexgweb.tex)는 설치된 texmf 트리에서 자동으로 찾는다.
+# The sixty-eight figures are in skew-ternary-calc.mp under names fig_..., and
+# luamplib draws them during typesetting, so there's no need to run mpost.
+# The macros (gwebmac.tex) are found automatically in the installed texmf tree.
 
 GTANGLE ?= gtangle
 GWEAVE  ?= gweave
